@@ -1,10 +1,10 @@
 {
   "name": "geel1834-map",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "private": true,
   "scripts": {
     "dev": "vite",
-        "build": "vite build && node -e \"const fs=require('fs'),p=require('path');(function d(dir){if(!fs.existsSync(dir))return;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);e.isDirectory()?d(f):e.name.endsWith('.qmd')&&fs.unlinkSync(f)}})('dist')\"",
+    "build": "vite build && node -e \"const fs=require('fs'),p=require('path');(function d(dir){if(!fs.existsSync(dir))return;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);e.isDirectory()?d(f):e.name.endsWith('.qmd')&&fs.unlinkSync(f)}})('dist')\"",
     "preview": "vite preview",
     "patch": "npm version patch",
     "minor": "npm version minor",
