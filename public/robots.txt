@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /assets/data/
 
 Sitemap: https://archief.michielve.be/sitemap.xml
