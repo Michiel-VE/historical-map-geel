@@ -11,6 +11,7 @@ import {
   initBasemapSwitcher, initOnboarding, initVersion
 } from './ui.js';
 import { initA11y } from './a11y.js';
+import { initLanduse, applyLanduseFilter } from './landuse.js';
 
 const load = {
   map: loader.task('map', 2),
@@ -30,7 +31,10 @@ const layersReady = new Promise(resolve => { layersAdded = resolve; });
 const regionsP = discoverRegions().then(list => { state.regions = list; return list; });
 const sectionsP = regionsP.then(list => (list.length ? fetchSections() : null));
 const detailsP = regionsP.then(list => (list.length
-  ? fetchDetails(load.details.set, (type) => layersReady.then(() => applyDetailType(type)))
+  ? fetchDetails(load.details.set, (type) => layersReady.then(() => {
+      applyDetailType(type);
+      if (type === 'parcels') applyLanduseFilter();
+    }))
   : null));
 
 [regionsP, sectionsP, detailsP].forEach(p => p.catch(() => { }));
@@ -52,6 +56,7 @@ map.on('load', async () => {
   initZoomBehaviour();
   initA11y();
   initBasemapSwitcher();
+  initLanduse();
 
   layersAdded();
 
@@ -70,6 +75,7 @@ map.on('load', async () => {
 
     await detailsP;
     load.details.done();
+    applyLanduseFilter();
 
     const { initSearch } = await import('./search.js');
     initSearch();

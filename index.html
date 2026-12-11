@@ -130,7 +130,7 @@
                 <!-- Visibility (opacity slider). layers.js expects #opacity-slider and #opacity-value -->
                 <section class="border-b border-line-soft">
                   <h2>
-                    <button id="acc-opacity-btn" data-acc type="button" aria-expanded="false"
+                    <button id="acc-opacity-btn" data-acc type="button" aria-expanded="true"
                       aria-controls="acc-opacity"
                       class="group/acc flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-4 text-left text-ui font-semibold text-ink transition-colors hover:bg-panel-hover">
                       <span class="flex-1">Zichtbaarheid</span>
@@ -143,10 +143,48 @@
                   </h2>
                   <div id="acc-opacity"
                     class="grid grid-rows-[1fr] overflow-hidden px-1 pb-3 opacity-100 transition-[grid-template-rows,opacity,padding,visibility] duration-300 ease-smooth closed:pointer-events-none closed:invisible closed:grid-rows-[0fr] closed:py-0 closed:opacity-0 motion-reduce:transition-none [&>*]:min-h-0 [&>*]:overflow-hidden">
-                    <div>
+                    <div class="flex flex-col gap-2">
                       <input type="range" id="opacity-slider" min="0" max="100" value="100"
                         aria-label="Zichtbaarheid van de historische lagen"
                         class="mb-1 mt-2 block h-1.5 w-full cursor-pointer accent-primary" />
+                      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Snelle zichtbaarheid">
+                        <button type="button" data-opacity-preset="0"
+                          class="min-h-8 cursor-pointer rounded-md border border-line bg-panel-subtle px-2.5 py-1 text-small font-semibold text-ink transition-colors hover:bg-panel-hover">0%</button>
+                        <button type="button" data-opacity-preset="35"
+                          class="min-h-8 cursor-pointer rounded-md border border-line bg-panel-subtle px-2.5 py-1 text-small font-semibold text-ink transition-colors hover:bg-panel-hover">35%</button>
+                        <button type="button" data-opacity-preset="70"
+                          class="min-h-8 cursor-pointer rounded-md border border-line bg-panel-subtle px-2.5 py-1 text-small font-semibold text-ink transition-colors hover:bg-panel-hover">70%</button>
+                        <button type="button" data-opacity-preset="100" aria-pressed="true"
+                          class="min-h-8 cursor-pointer rounded-md border border-primary bg-primary px-2.5 py-1 text-small font-semibold text-white transition-colors">100%</button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Landgebruik -->
+                <section class="border-b border-line-soft">
+                  <h2>
+                    <button id="acc-landuse-btn" data-acc type="button" aria-expanded="false"
+                      aria-controls="acc-landuse"
+                      class="group/acc flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-4 text-left text-ui font-semibold text-ink transition-colors hover:bg-panel-hover">
+                      <span id="acc-landuse-title" class="flex-1">Landgebruik</span>
+                      <span
+                        class="size-2 rotate-45 border-b-2 border-r-2 border-ink-soft transition-transform duration-[250ms] ease-smooth group-aria-expanded/acc:-rotate-[135deg]"
+                        aria-hidden="true"></span>
+                    </button>
+                  </h2>
+                  <div id="acc-landuse"
+                    class="closed grid grid-rows-[1fr] overflow-hidden px-1 pb-3 opacity-100 transition-[grid-template-rows,opacity,padding,visibility] duration-300 ease-smooth closed:pointer-events-none closed:invisible closed:grid-rows-[0fr] closed:py-0 closed:opacity-0 motion-reduce:transition-none [&>*]:min-h-0 [&>*]:overflow-hidden">
+                    <div id="landuse-controls" class="flex flex-col gap-2 pt-1" role="group"
+                      aria-labelledby="acc-landuse-title">
+                      <div id="landuse-bar" class="flex flex-wrap gap-1.5" role="group"
+                        aria-label="Filter op landgebruik"></div>
+                      <label class="flex cursor-pointer items-center gap-2 pt-1 text-small text-ink-soft">
+                        <input id="landuse-hide-non-matching" type="checkbox" checked
+                          class="size-4 cursor-pointer accent-primary" />
+                        <span>Verberg andere percelen bij filteren</span>
+                      </label>
+                      <div id="landuse-status" class="text-xs text-ink-faint" role="status" aria-live="polite"></div>
                     </div>
                   </div>
                 </section>

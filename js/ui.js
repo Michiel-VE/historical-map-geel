@@ -28,6 +28,36 @@ export function initSidebarToggle() {
   sync();
 }
 
+function initOpacityPresets() {
+  const slider = $('opacity-slider');
+  const presetBtns = [...document.querySelectorAll('[data-opacity-preset]')];
+  if (!slider || !presetBtns.length) return;
+
+  const activeClasses = ['border-primary', 'bg-primary', 'text-white'];
+  const inactiveClasses = ['border-line', 'bg-panel-subtle', 'text-ink', 'hover:bg-panel-hover'];
+
+  const syncPresets = () => {
+    const val = String(slider.value);
+    presetBtns.forEach((btn) => {
+      const isMatch = btn.dataset.opacityPreset === val;
+      btn.setAttribute('aria-pressed', String(isMatch));
+      activeClasses.forEach((cls) => btn.classList.toggle(cls, isMatch));
+      inactiveClasses.forEach((cls) => btn.classList.toggle(cls, !isMatch));
+    });
+  };
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      slider.value = btn.dataset.opacityPreset;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      syncPresets();
+    });
+  });
+
+  slider.addEventListener('input', syncPresets);
+  syncPresets();
+}
+
 // Accordions: <button data-acc aria-expanded aria-controls="id"> shows/hides #id
 // (the panel animates through Tailwind's closed: variant on [hidden])
 export function initAccordions() {
@@ -51,6 +81,8 @@ export function initAccordions() {
       }
     });
   });
+
+  initOpacityPresets();
 
   // "Over deze kaart" starts open, except on phones where the bottom sheet is short
   const about = $('about-btn');
