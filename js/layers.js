@@ -4,7 +4,7 @@
 //  - detail layers: parcels, roads, waterways, housing (+ toggles, opacity)
 // To add a layer type: add an entry to LAYER_DEFS and a checkbox with
 // id="layer-toggle-<type>" in index.html.
-
+import maplibregl from 'maplibre-gl';
 import { map, flyToRegion, flyToBounds, flyToOverview } from './map.js';
 import {
   state, EMPTY, NO_PADDING, ZOOM_THRESHOLD, FEATURE_PITCH,

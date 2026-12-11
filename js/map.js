@@ -1,5 +1,7 @@
 // The map: base maps, the map instance and camera moves.
 
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   state, store, trackEvent, DEFAULT_CENTER, DEFAULT_ZOOM, OVERVIEW_MAX_ZOOM,
   DETAIL_ENTRY_ZOOM, OVERVIEW_PADDING, NO_PADDING, LOW_END, DETAIL_PITCH
@@ -24,7 +26,6 @@ export const saveBasemap = (id) => store.set(BASEMAP_KEY, id);
 // Map instance
 // ======================================================================
 
-// maplibregl is loaded as a global by the <script> tag in index.html
 export const map = new maplibregl.Map({
   container: 'map',
   style: savedBasemap().url,   // Standaard (Liberty) or Neutraal (Positron)
@@ -68,43 +69,15 @@ function removeExtraIcons() {
 
 map.on('style.load', removeExtraIcons);
 
-// Basemap switcher logic with clean teardown and memory management
-export function initBasemapSwitcher() {
-  const select = document.getElementById('basemap-select');
-  if (!select) return;
-
-  select.value = savedBasemap().id;
-  select.addEventListener('change', async (e) => {
-    const styleId = e.target.value;
-    saveBasemap(styleId);
-    const basemap = BASEMAPS.find(b => b.id === styleId) || BASEMAPS[0];
-    trackEvent('Basemap Change', { style: basemap.id, label: basemap.label });
-
-    // Changing the style automatically destroys previous layers/sources, freeing GPU memory.
-    map.setStyle(basemap.url);
-
-    // Use map.once instead of map.on to prevent accumulating style.load listeners over time.
-    map.once('style.load', async () => {
-      removeExtraIcons();
-      // Dynamically import layers to avoid circular dependency issues
-      const { addRegionLayers, addDetailLayers, addSelectionLayer, updateLayerVisibilities, applyOpacity } = await import('./layers.js');
-      addRegionLayers();
-      addDetailLayers();
-      addSelectionLayer();
-      updateLayerVisibilities();
-      applyOpacity();
-    });
-  });
-}
-
 // ======================================================================
 // Camera
 // ======================================================================
 
-// Camera that fits the bounds (zoom is undefined if the fit fails)
+// Camera that fits the bounds (zoom is undefined if the fit fails or returns non-finite)
 function fit(bounds, padding) {
   const cam = map.cameraForBounds(bounds, { padding });
-  return { center: cam ? cam.center : bounds.getCenter(), zoom: cam?.zoom };
+  const zoom = typeof cam?.zoom === 'number' && Number.isFinite(cam.zoom) ? cam.zoom : undefined;
+  return { center: cam?.center || bounds.getCenter(), zoom };
 }
 
 // Fly into a region: tilted view, always ends at detail level
