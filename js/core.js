@@ -59,8 +59,8 @@ export const isPanelCollapsed = () => $('app-container')?.dataset.collapsed === 
 
 // Safe wrapper so missing script or ad blockers never throw in app code
 export function trackEvent(name, props) {
-  if (typeof window.plausible !== 'function') return;
-  window.plausible(name, props ? { props } : undefined);
+  if (typeof window.d8a !== 'function') return;
+  window.d8a('event', name, props);
 }
 
 // ---- Data loading: limited parallelism, retry with backoff, visible failures ----
