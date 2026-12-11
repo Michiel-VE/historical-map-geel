@@ -11,9 +11,7 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
-    target: 'esnext'
-  },
-  build: {
+    target: 'esnext',
     minify: true,
     cssMinify: true
   }
