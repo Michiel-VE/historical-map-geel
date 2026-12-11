@@ -2,7 +2,7 @@
 // first-visit onboarding, version label.
 
 import { map, flyToOverview, BASEMAPS, savedBasemap, saveBasemap } from './map.js';
-import { ZOOM_THRESHOLD, NO_PADDING, store, $, announce } from './core.js';
+import { ZOOM_THRESHOLD, NO_PADDING, store, $, announce, trackEvent } from './core.js';
 import {
   addRegionLayers, addDetailLayers, addSelectionLayer, updateLayerVisibilities,
   applyOpacity, clearSelection, resetLayerToggles
@@ -72,6 +72,7 @@ export function initPanelMode() {
 // "Algemeen Overzicht"
 export function initOverviewButton() {
   $('btn-reset')?.addEventListener('click', () => {
+    trackEvent('Overview Reset');
     clearSelection();
     flyToOverview();
   });
@@ -135,6 +136,7 @@ function switchTo(basemap) {
   current = basemap.id;
   saveBasemap(current);
   syncPressed();
+  trackEvent('Basemap Switch', { style: basemap.id, label: basemap.label });
   map.setStyle(basemap.url, { diff: false });
   announce(`Achtergrondkaart: ${basemap.label}`);
 }

@@ -57,6 +57,12 @@ export const $ = (id) => document.getElementById(id);
 // The side panel state lives on #app-container as data-collapsed (Tailwind's `rail:` variant reads it)
 export const isPanelCollapsed = () => $('app-container')?.dataset.collapsed === 'true';
 
+// Safe wrapper so missing script or ad blockers never throw in app code
+export function trackEvent(name, props) {
+  if (typeof window.plausible !== 'function') return;
+  window.plausible(name, props ? { props } : undefined);
+}
+
 // ---- Data loading: limited parallelism, retry with backoff, visible failures ----
 //
 // Every data file goes through fetchGeoJSON. A file that still fails after all retries is

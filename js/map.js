@@ -1,7 +1,7 @@
 // The map: base maps, the map instance and camera moves.
 
 import {
-  state, store, DEFAULT_CENTER, DEFAULT_ZOOM, OVERVIEW_MAX_ZOOM,
+  state, store, trackEvent, DEFAULT_CENTER, DEFAULT_ZOOM, OVERVIEW_MAX_ZOOM,
   DETAIL_ENTRY_ZOOM, OVERVIEW_PADDING, NO_PADDING, LOW_END, DETAIL_PITCH
 } from './core.js';
 
@@ -78,6 +78,7 @@ export function initBasemapSwitcher() {
     const styleId = e.target.value;
     saveBasemap(styleId);
     const basemap = BASEMAPS.find(b => b.id === styleId) || BASEMAPS[0];
+    trackEvent('Basemap Change', { style: basemap.id, label: basemap.label });
 
     // Changing the style automatically destroys previous layers/sources, freeing GPU memory.
     map.setStyle(basemap.url);
@@ -121,7 +122,10 @@ export function flyToBounds(bounds) {
 
 export function flyToRegion(name) {
   const bounds = state.regionBounds[name];
-  if (bounds) flyToBounds(bounds);
+  if (bounds) {
+    trackEvent('Region Select', { region: name });
+    flyToBounds(bounds);
+  }
 }
 
 // Back to the overview: all regions centred, top-down

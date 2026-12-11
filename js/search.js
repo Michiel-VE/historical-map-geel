@@ -1,5 +1,5 @@
 import { map } from './map.js';
-import { state, DETAIL_ENTRY_ZOOM, DETAIL_PITCH, NO_PADDING, $, esc, extendBounds } from './core.js';
+import { state, DETAIL_ENTRY_ZOOM, DETAIL_PITCH, NO_PADDING, $, esc, extendBounds, trackEvent } from './core.js';
 import { showDetails, popupFor } from './layers.js';
 
 
@@ -85,6 +85,11 @@ function search(query) {
 // Fly to a parcel and open its details. Uses easeTo (not flyTo) so a long trip
 // never zooms out past the detail threshold, which would clear the selection.
 function choose(item) {
+  trackEvent('Search Select', {
+    parcel: item.label || 'unknown',
+    hamlet: clean(item.props?.GEHUCHT) || 'unknown'
+  });
+
   const cam = map.cameraForBounds(item.bbox, { padding: 80, maxZoom: 18 });
   const [[w, s], [e, n]] = item.bbox;
   map.easeTo({

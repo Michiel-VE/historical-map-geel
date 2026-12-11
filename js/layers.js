@@ -8,7 +8,7 @@
 import { map, flyToRegion, flyToBounds, flyToOverview } from './map.js';
 import {
   state, EMPTY, NO_PADDING, ZOOM_THRESHOLD, FEATURE_PITCH,
-  $, isPanelCollapsed, esc, fetchGeoJSON, extendBounds, prettyName, pointerOnHover, announce
+  $, isPanelCollapsed, esc, fetchGeoJSON, extendBounds, prettyName, pointerOnHover, announce, trackEvent
 } from './core.js';
 
 
@@ -227,7 +227,10 @@ export function buildRegionList() {
     const btn = document.createElement('button');
     btn.className = `flex min-h-10 w-full animate-reveal cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-panel-subtle px-3 py-2 text-left text-sm font-semibold text-primary-dark transition-colors hover:border-line-strong hover:bg-panel-hover active:bg-line motion-reduce:animate-none ${REVEAL_DELAY[Math.min(i, REVEAL_DELAY.length - 1)]}`;
     btn.textContent = prettyName(region);
-    btn.addEventListener('click', () => flyToRegion(region));
+    btn.addEventListener('click', () => {
+      trackEvent('Region Button Click', { region });
+      flyToRegion(region);
+    });
     list.appendChild(btn);
   });
 }
@@ -431,6 +434,7 @@ export function soloLayer(type) {
   boxes.forEach(cb => { cb.checked = onlyThis || cb.id === id; });
   clearSelection();
   updateLayerVisibilities();
+  trackEvent('Layer Solo', { layer: type, soloed: !onlyThis });
   const name = document.querySelector(`label[for="${id}"]`)?.textContent.trim() ?? type;
   announce(onlyThis ? 'Alle lagen zichtbaar' : `Alleen ${name} zichtbaar`);
 }
@@ -441,6 +445,7 @@ export function initLayerToggles() {
     if (!cb) return;
 
     cb.addEventListener('change', () => {
+      trackEvent('Layer Toggle', { layer: def.type, enabled: cb.checked });
       clearSelection();
       updateLayerVisibilities();
     });
