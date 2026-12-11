@@ -16,8 +16,11 @@ const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 const clean = (v) => (v == null || String(v).trim() === '-' ? '' : String(v).trim());
 
 let index = [];
+let indexBuilt = false;
 
-function buildIndex() {
+function ensureIndex() {
+  if (indexBuilt) return;
+  indexBuilt = true;
   let skipped = 0;
 
   index = (state.dataStore.parcels?.features || [])
@@ -57,6 +60,7 @@ function buildIndex() {
 }
 
 function search(query) {
+  ensureIndex();
   const q = fold(query).trim();
   if (q.length < MIN_CHARS) return { top: [], total: 0 };
 
@@ -110,7 +114,8 @@ export function initSearch() {
   const status = $('search-status');
   if (!input || !list) return;
 
-  buildIndex();
+  indexBuilt = false;
+  index = [];
   input.disabled = false;
   input.placeholder = 'Zoek op eigenaar of perceel (bv. Daems, D 12)';
 
@@ -180,6 +185,7 @@ export function initSearch() {
   });
 
   input.addEventListener('focus', () => {
+    ensureIndex();
     if (hits.length) { list.hidden = false; input.setAttribute('aria-expanded', 'true'); }
   });
 

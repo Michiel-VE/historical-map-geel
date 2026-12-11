@@ -4,7 +4,7 @@ import { clearSelection } from './layers.js';
 
 const MAIN_CATEGORIES = [
   { id: 'heide', label: 'Heide', fill: '#9a5b13', line: '#5c3306', match: ['heide'] },
-  { id: 'bos', label: 'Bos & Struweel', fill: '#166534', line: '#052e16', match: ['mastbos', 'bos', 'struweel', 'hakhout'] },
+  { id: 'bos', label: 'Bos & struweel', fill: '#166534', line: '#052e16', match: ['mastbos', 'bos', 'struweel', 'hakhout'] },
   { id: 'landbouw', label: 'Landbouw', fill: '#b47b1a', line: '#6b4407', match: ['bouwland', 'weiland', 'hooiland', 'akker'] },
   { id: 'hofland', label: 'Hofland', fill: '#0f766e', line: '#042f2e', match: ['hof', 'hofland', 'tuin'] }
 ];
@@ -41,8 +41,6 @@ function getDecoratedParcels() {
       const cat = categoryForSoort(props.SOORT);
       props._luIdx = idx;
       props._catId = cat ? cat.id : '';
-      props._fillColor = cat ? cat.fill : DEFAULT_STYLE.fill;
-      props._lineColor = cat ? cat.line : DEFAULT_STYLE.line;
       return {
         type: 'Feature',
         geometry: f.geometry,
@@ -65,7 +63,7 @@ function sliderFactor() {
   return slider ? Number(slider.value) / 100 : 1;
 }
 
-export function applyLanduseFilter() {
+export function applyLanduseFilter({ shouldAnnounce = false } = {}) {
   const parcels = getDecoratedParcels();
   const source = map.getSource('parcels-source');
   if (!parcels.length || !source) return;
@@ -99,50 +97,21 @@ export function applyLanduseFilter() {
       map.setPaintProperty('parcels-outline', 'line-opacity', 1 * scale);
     }
   } else {
-    const matchSet = new Set(matching.map((f) => f.properties._luIdx));
-    const tagged = parcels.map((f) => ({
-      ...f,
-      properties: { ...f.properties, _luMatch: matchSet.has(f.properties._luIdx) ? 1 : 0 }
-    }));
-    source.setData({ type: 'FeatureCollection', features: tagged });
+    const matchExpr = ['==', ['get', '_catId'], selectedCategory];
+    source.setData({ type: 'FeatureCollection', features: parcels });
     if (fillLayer) {
-      map.setPaintProperty('parcels-fill', 'fill-color', [
-        'case',
-        ['==', ['get', '_luMatch'], 1],
-        activeCat.fill,
-        '#cbd5e1'
-      ]);
-      map.setPaintProperty('parcels-fill', 'fill-opacity', [
-        'case',
-        ['==', ['get', '_luMatch'], 1],
-        0.65 * scale,
-        0.15 * scale
-      ]);
+      map.setPaintProperty('parcels-fill', 'fill-color', ['case', matchExpr, activeCat.fill, '#cbd5e1']);
+      map.setPaintProperty('parcels-fill', 'fill-opacity', ['case', matchExpr, 0.65 * scale, 0.15 * scale]);
     }
     if (lineLayer) {
-      map.setPaintProperty('parcels-outline', 'line-color', [
-        'case',
-        ['==', ['get', '_luMatch'], 1],
-        activeCat.line,
-        '#94a3b8'
-      ]);
-      map.setPaintProperty('parcels-outline', 'line-width', [
-        'case',
-        ['==', ['get', '_luMatch'], 1],
-        1.6,
-        0.6
-      ]);
-      map.setPaintProperty('parcels-outline', 'line-opacity', [
-        'case',
-        ['==', ['get', '_luMatch'], 1],
-        1 * scale,
-        0.35 * scale
-      ]);
+      map.setPaintProperty('parcels-outline', 'line-color', ['case', matchExpr, activeCat.line, '#94a3b8']);
+      map.setPaintProperty('parcels-outline', 'line-width', ['case', matchExpr, 1.6, 0.6]);
+      map.setPaintProperty('parcels-outline', 'line-opacity', ['case', matchExpr, 1 * scale, 0.35 * scale]);
     }
   }
 
   syncPressedStates();
-  announceStatus(matching.length, parcels.length);
+  if (shouldAnnounce) announceStatus(matching.length, parcels.length);
 }
 
 function announceStatus(matchCount, totalCount) {
@@ -188,7 +157,7 @@ function buildFilterBar() {
   allBtn.addEventListener('click', () => {
     selectedCategory = '';
     clearSelection();
-    applyLanduseFilter();
+    applyLanduseFilter({ shouldAnnounce: true });
   });
   landuseBar.appendChild(allBtn);
 
@@ -202,9 +171,10 @@ function buildFilterBar() {
     btn.addEventListener('click', () => {
       selectedCategory = selectedCategory === cat.id ? '' : cat.id;
       clearSelection();
-      applyLanduseFilter();
-      if (selectedCategory && map.getZoom() < ZOOM_THRESHOLD) {
-        zoomToFeatures(getMatchingParcels(getDecoratedParcels()));
+      applyLanduseFilter({ shouldAnnounce: true });
+      const parcels = getDecoratedParcels();
+      if (selectedCategory && parcels.length && map.getZoom() < ZOOM_THRESHOLD) {
+        zoomToFeatures(getMatchingParcels(parcels));
       }
     });
     landuseBar.appendChild(btn);
@@ -212,21 +182,21 @@ function buildFilterBar() {
 
   hideCheckbox?.addEventListener('change', (e) => {
     hideNonMatching = e.target.checked;
-    applyLanduseFilter();
+    applyLanduseFilter({ shouldAnnounce: true });
   });
 
   $('opacity-slider')?.addEventListener('input', () => {
-    applyLanduseFilter();
+    applyLanduseFilter({ shouldAnnounce: false });
   });
 
   $('btn-reset')?.addEventListener('click', () => {
     selectedCategory = '';
     syncPressedStates();
-    applyLanduseFilter();
+    applyLanduseFilter({ shouldAnnounce: false });
   });
 }
 
 export function initLanduse() {
   buildFilterBar();
-  applyLanduseFilter();
+  applyLanduseFilter({ shouldAnnounce: false });
 }
