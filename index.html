@@ -86,6 +86,20 @@
     d8a('config', '4adedfe3-d18e-4629-86dc-545368e57250', {
       server_container_url: 'https://global.t.d8a.tech/4adedfe3-d18e-4629-86dc-545368e57250/d/c'
     });
+
+    (function () {
+      let loaded = false;
+      function loadWtx() {
+        if (loaded) return;
+        loaded = true;
+        const s = document.createElement('script');
+        s.src = 'https://global.t.d8a.tech/d/wtx.min.js';
+        s.async = true;
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', () => setTimeout(loadWtx, 1500), { once: true });
+      setTimeout(loadWtx, 4000);
+    })();
   </script>
 </head>
 
@@ -198,8 +212,7 @@
                 <!-- Visibility (opacity slider). layers.js expects #opacity-slider and #opacity-value -->
                 <section class="border-b border-line-soft">
                   <h2>
-                    <button id="acc-opacity-btn" data-acc type="button" aria-expanded="true"
-                      aria-controls="acc-opacity"
+                    <button id="acc-opacity-btn" data-acc type="button" aria-expanded="true" aria-controls="acc-opacity"
                       class="group/acc flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-4 text-left text-ui font-semibold text-ink transition-colors hover:bg-panel-hover">
                       <span class="flex-1">Zichtbaarheid</span>
                       <span id="opacity-value"

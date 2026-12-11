@@ -126,7 +126,7 @@ export function showDetails(titleText, rows, lngLat, geometry, { focus = false }
 
 export async function discoverRegions() {
   try {
-    const res = await fetch('assets/data/regions.json?t=' + Date.now());
+    const res = await fetch('assets/data/regions.json');
     if (res.ok) {
       const list = await res.json();
       if (Array.isArray(list) && list.length) return list;

@@ -12,6 +12,7 @@ import {
 } from './ui.js';
 import { initA11y } from './a11y.js';
 import { initLanduse, applyLanduseFilter } from './landuse.js';
+import { initSearch } from './search.js';
 
 const load = {
   map: loader.task('map', 2),
@@ -23,7 +24,6 @@ const load = {
 initSidebarToggle();
 initAccordions();
 initOverviewButton();
-initVersion();
 
 let layersAdded;
 const layersReady = new Promise(resolve => { layersAdded = resolve; });
@@ -59,6 +59,7 @@ map.on('load', async () => {
   initLanduse();
 
   layersAdded();
+  initVersion();
 
   try {
     const regions = await regionsP;
@@ -77,9 +78,7 @@ map.on('load', async () => {
     load.details.done();
     applyLanduseFilter();
 
-    const { initSearch } = await import('./search.js');
     initSearch();
-
     load.search.done();
   } catch (err) {
     console.error('[main] loading failed', err);
